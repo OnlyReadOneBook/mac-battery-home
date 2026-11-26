@@ -197,7 +197,7 @@ class TickContract(unittest.TestCase):
         self.assertEqual(state, 'prepare')
 
     def test_charged_while_off_at_home_drains_again(self):
-        self.write_executable('pmset', 'echo " -InternalBattery-0 100%; AC attached; charged"')
+        self.write_executable('pmset', 'echo "Now drawing from \'AC Power\'"; echo " -InternalBattery-0 100%; charged"')
         r, log, state = self.tick('home', 'home')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('aldente://limit/50', log)
@@ -205,13 +205,13 @@ class TickContract(unittest.TestCase):
         self.assertEqual(state, 'home-discharge')
 
     def test_near_home_limit_at_home_is_left_alone(self):
-        self.write_executable('pmset', 'echo " -InternalBattery-0 55%; AC attached; charged"')
+        self.write_executable('pmset', 'echo "Now drawing from \'AC Power\'"; echo " -InternalBattery-0 55%; charged"')
         _, log, state = self.tick('home', 'home')
         self.assertEqual(log, '')
         self.assertEqual(state, 'home')
 
     def test_manual_limit_at_home_is_not_drained(self):
-        self.write_executable('pmset', 'echo " -InternalBattery-0 100%; AC attached; charged"')
+        self.write_executable('pmset', 'echo "Now drawing from \'AC Power\'"; echo " -InternalBattery-0 100%; charged"')
         self.set_limits('100', '50')
         _, log, state = self.tick('home', 'home')
         self.assertNotIn('CHIE -w 08', log)

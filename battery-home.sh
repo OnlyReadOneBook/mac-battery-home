@@ -156,7 +156,7 @@ elif [[ "$prev" != "home" ]]; then
     set_limit "$HOME_LIMIT"
   fi
 elif [[ -n "$pct" && "$pct" -ge $(( HOME_LIMIT + HOME_DRIFT )) ]] && ! manual_hold && ! manual_discharge \
-    && [[ "$(pmset -g batt 2>/dev/null)" == *"AC attached"* ]]; then
+    && [[ "$(pmset -g batt 2>/dev/null)" == *"AC Power"* ]]; then
   # Already home but well above the home limit: the Mac charged while shut down or booting, before
   # AlDente was running to stop it, and a lower limit alone never brings it back down. Drain again.
   print -r -- "$(date -Iseconds) charged to $pct% while home, draining to $HOME_LIMIT"
