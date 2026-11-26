@@ -5,6 +5,7 @@ set -eu
 CONFIG="$HOME/.config/battery-home/config"
 HOME_GATEWAY=""
 HOME_LIMIT=50
+HOME_DRIFT=10
 AWAY_LIMIT=100
 COMMUTE_MINUTES=55
 CHARGE_LEAD_MINUTES=180
@@ -154,6 +155,13 @@ elif [[ "$prev" != "home" ]]; then
   else
     set_limit "$HOME_LIMIT"
   fi
+elif [[ -n "$pct" && "$pct" -ge $(( HOME_LIMIT + HOME_DRIFT )) ]] && ! manual_hold && ! manual_discharge \
+    && [[ "$(pmset -g batt 2>/dev/null)" == *"AC attached"* ]]; then
+  # Already home but well above the home limit: the Mac charged while shut down or booting, before
+  # AlDente was running to stop it, and a lower limit alone never brings it back down. Drain again.
+  print -r -- "$(date -Iseconds) charged to $pct% while home, draining to $HOME_LIMIT"
+  start_discharge
+  mode="home-discharge"
 fi
 if [[ "$prev" != "$mode" ]]; then
   print -r -- "$(date -Iseconds) $prev -> $mode battery=$pct"
